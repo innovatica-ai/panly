@@ -9,6 +9,12 @@
  */
 export const APP_STORE_URL: string | null = null;
 
+/**
+ * Google Analytics for this website only (the app has none).
+ * Set to null to remove the tag from every page.
+ */
+export const GA_ID: string | null = 'G-3NF78PD99N';
+
 export const SITE = {
   name: 'Panly',
   title: 'Panly: Learn Handpan',

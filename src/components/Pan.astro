@@ -1,0 +1,561 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import steel from '../assets/art/steel.jpg';
+import { PANS, PHRASES, fieldsMarkup } from '../lib/pans';
+
+// The mood painting behind each scale, as the app shows it on the Play tab.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scales/*.jpg', { eager: true });
+const moods: Record<string, string> = {};
+for (const pan of PANS) {
+  const file = files[`../assets/scales/${pan.id}.jpg`];
+  if (file) moods[pan.id] = (await getImage({ src: file.default, width: 720, format: 'webp', quality: 70 })).src;
+}
+const steelImg = await getImage({ src: steel, width: 720, format: 'webp', quality: 78 });
+const first = PANS[0];
+---
+
+<section id="play" class="play dusk" data-moods={JSON.stringify(moods)}>
+  <img class="mood" src={moods[first.id]} alt="" width="720" height="720" loading="lazy" decoding="async" />
+  <div class="wrap grid">
+    <div class="copy reveal">
+      <p class="eyebrow">Try it now</p>
+      <h2>A pan to play, right here.</h2>
+      <p class="lede">
+        Tap the fields. On a keyboard, press <kbd>D</kbd> for the ding, <kbd>1</kbd> to <kbd>9</kbd> for the ring and <kbd>T</kbd> for a tak. Every sound
+        is computed in your browser, the way the app does it. No recordings.
+      </p>
+
+      <div class="group">
+        <h3 id="scale-h">Pick a scale</h3>
+        <div class="chips" role="group" aria-labelledby="scale-h">
+          {
+            PANS.map((p) => (
+              <button type="button" class="chip" data-pan={p.id} aria-pressed={p.id === first.id ? 'true' : 'false'}>
+                {p.name}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="group">
+        <h3 id="phrase-h">Hear a lesson, then play it back</h3>
+        <div class="chips" role="group" aria-labelledby="phrase-h">
+          {
+            PHRASES.map((p) => (
+              <button type="button" class="chip phrase" data-phrase={p.id} aria-pressed="false">
+                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                  <path class="i-play" d="M2.5 1.2v9.6L11 6z" />
+                  <rect class="i-stop" x="2" y="2" width="8" height="8" rx="1.5" />
+                </svg>
+                {p.title}
+              </button>
+            ))
+          }
+        </div>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <p class="how" id="how" aria-live="polite">D is the ding, numbers are the ring from the lowest note up, T is a tak.</p>
+      </div>
+    </div>
+
+    <div class="stage reveal" style="--d:.12s">
+      <svg id="pan" viewBox="-104 -104 208 208" role="group" aria-label={`${first.name} handpan. Tap a field to play it.`}>
+        <defs>
+          <clipPath id="disc"><circle r="100"></circle></clipPath>
+          <radialGradient id="steel" cx="-25" cy="-35" r="150" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#56617A"></stop>
+            <stop offset="0.55" stop-color="#1B2130"></stop>
+            <stop offset="1" stop-color="#0E121A"></stop>
+          </radialGradient>
+          <radialGradient id="dimple" cx="0.5" cy="0.4" r="0.6">
+            <stop offset="0" stop-color="#0E121A" stop-opacity="0.55"></stop>
+            <stop offset="1" stop-color="#0E121A" stop-opacity="0.05"></stop>
+          </radialGradient>
+          <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#EE7A28" stop-opacity="0.95"></stop>
+            <stop offset="1" stop-color="#EE7A28" stop-opacity="0.25"></stop>
+          </radialGradient>
+        </defs>
+        <circle r="100" fill="#1B2130"></circle>
+        <image href={steelImg.src} x="-105" y="-105" width="210" height="210" clip-path="url(#disc)" preserveAspectRatio="xMidYMid slice"></image>
+        <circle r="101.5" fill="none" stroke="#0B0E14" stroke-width="3"></circle>
+        <circle id="rim" r="100" fill="url(#steel)" fill-opacity="0.42" stroke="#0B0E14" stroke-width="1.2"></circle>
+        <circle r="93" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1.2"></circle>
+        <g id="ripples"></g>
+        <g id="fields" set:html={fieldsMarkup(first)} />
+      </svg>
+      <p class="panname"><strong id="pan-name">{first.name}</strong> <span id="pan-about">{first.about}</span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .play {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(64px, 9vw, 120px) 0 clamp(72px, 10vw, 130px);
+    isolation: isolate;
+  }
+  .mood {
+    position: absolute;
+    z-index: -1;
+    right: -6%;
+    top: 0;
+    width: min(74%, 1000px);
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.34;
+    filter: saturate(1.05);
+    -webkit-mask-image: radial-gradient(ellipse 62% 62% at 60% 48%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(ellipse 62% 62% at 60% 48%, #000 20%, transparent 78%);
+    transition: opacity 0.5s ease;
+  }
+  .mood.swap {
+    opacity: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+  }
+  .lede {
+    margin-top: 18px;
+  }
+  kbd {
+    font: 800 0.82em/1 var(--font);
+    padding: 3px 7px 4px;
+    border-radius: 7px;
+    background: var(--surface2);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+    color: var(--text);
+  }
+  .group {
+    margin-top: 30px;
+  }
+  .group h3 {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hair);
+    color: var(--text);
+    font: 700 0.95rem/1 var(--font);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .chip:hover {
+    background: var(--surface2);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .chip svg {
+    fill: currentColor;
+  }
+  .chip .i-stop,
+  .chip[aria-pressed='true'] .i-play {
+    display: none;
+  }
+  .chip[aria-pressed='true'] .i-stop {
+    display: block;
+  }
+  .strip {
+    display: flex;
+    gap: 5px;
+    margin-top: 16px;
+    min-height: 40px;
+  }
+  .strip :global(span) {
+    display: grid;
+    place-items: center;
+    flex: 0 1 34px;
+    min-width: 0;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hair);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text);
+    transition:
+      background-color 0.08s,
+      color 0.08s;
+  }
+  .strip :global(span.rest) {
+    color: var(--muted);
+  }
+  .strip :global(span.now) {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+  .how {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    min-height: 3.1em;
+  }
+  .stage {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+  }
+  #pan {
+    width: min(100%, 540px);
+    overflow: visible;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.55));
+  }
+  .panname {
+    color: var(--muted);
+    font-size: 0.98rem;
+    text-align: center;
+  }
+  .panname strong {
+    color: var(--text);
+    margin-right: 6px;
+  }
+  @media (max-width: 880px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .stage {
+      order: -1;
+    }
+    .mood {
+      width: 130%;
+      right: -15%;
+      height: 70%;
+    }
+  }
+
+  /* The fields are written by fieldsMarkup, on the server and again in the browser. */
+  #pan :global(.field) {
+    cursor: pointer;
+    outline: none;
+  }
+  #pan :global(.dimple) {
+    fill: url(#dimple);
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 1.2;
+  }
+  #pan :global(.core) {
+    fill: rgba(11, 14, 20, 0.35);
+  }
+  #pan :global(.core.ding) {
+    fill: rgba(255, 255, 255, 0.06);
+  }
+  #pan :global(.halo) {
+    fill: none;
+    stroke: #ee7a28;
+    stroke-width: 3;
+    opacity: 0;
+  }
+  #pan :global(.field:focus-visible .halo) {
+    opacity: 1;
+  }
+  #pan :global(.field.on .dimple) {
+    fill: url(#glow);
+    stroke: rgba(255, 255, 255, 0.5);
+  }
+  #pan :global(text) {
+    font-family: var(--font);
+    text-anchor: middle;
+    fill: #e8e2d8;
+    pointer-events: none;
+  }
+  #pan :global(.num) {
+    font-size: 13px;
+    font-weight: 800;
+  }
+  #pan :global(.field[data-i='0'] .num) {
+    font-size: 15px;
+  }
+  #pan :global(.note) {
+    font-size: 7px;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+  #pan :global(.field.on text) {
+    fill: #fff;
+    opacity: 1;
+  }
+  #pan :global(.ripple) {
+    fill: none;
+    stroke: #ee7a28;
+    stroke-width: 1.4;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ripple 0.95s ease-out forwards;
+    pointer-events: none;
+  }
+  #pan :global(#rim.tak) {
+    stroke: #ee7a28;
+    stroke-width: 3;
+  }
+  @keyframes ripple {
+    from {
+      transform: scale(1);
+      opacity: 0.85;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { PANS, PHRASES, R_DING, fieldsMarkup, hz, layout, rField } from '../lib/pans';
+  import { room, strike, tak } from '../lib/synth';
+
+  type Field = number | 'tak';
+  const NS = 'http://www.w3.org/2000/svg';
+  const root = document.querySelector<HTMLElement>('#play')!;
+  const svg = root.querySelector<SVGSVGElement>('#pan')!;
+  const fieldsEl = svg.querySelector<SVGGElement>('#fields')!;
+  const ripples = svg.querySelector<SVGGElement>('#ripples')!;
+  const rim = svg.querySelector<SVGCircleElement>('#rim')!;
+  const mood = root.querySelector<HTMLImageElement>('.mood')!;
+  const strip = root.querySelector<HTMLElement>('#strip')!;
+  const how = root.querySelector<HTMLElement>('#how')!;
+  const moods: Record<string, string> = JSON.parse(root.dataset.moods || '{}');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let pan = PANS[0];
+  let ctx: AudioContext | undefined;
+  let out: GainNode;
+  const buffers = new Map<string, AudioBuffer>();
+
+  function audio(): AudioContext {
+    if (!ctx) {
+      const AC: typeof AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ctx = new AC();
+      out = ctx.createGain();
+      out.gain.value = 0.85;
+      const squeeze = ctx.createDynamicsCompressor();
+      squeeze.threshold.value = -14;
+      squeeze.ratio.value = 4;
+      const verb = ctx.createConvolver();
+      const [l, r] = room(ctx.sampleRate);
+      const ir = ctx.createBuffer(2, l.length, ctx.sampleRate);
+      ir.getChannelData(0).set(l);
+      ir.getChannelData(1).set(r);
+      verb.buffer = ir;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.2;
+      out.connect(squeeze);
+      out.connect(verb);
+      verb.connect(wet);
+      wet.connect(squeeze);
+      squeeze.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') void ctx.resume();
+    return ctx;
+  }
+
+  function buffer(key: string, make: (sr: number) => Float32Array): AudioBuffer {
+    const c = audio();
+    let b = buffers.get(key);
+    if (!b) {
+      const data = make(c.sampleRate);
+      b = c.createBuffer(1, data.length, c.sampleRate);
+      b.getChannelData(0).set(data);
+      buffers.set(key, b);
+    }
+    return b;
+  }
+
+  const noteOf = (field: number) => (field === 0 ? pan.ding : pan.ring[field - 1]);
+
+  function sound(field: Field, when = 0): AudioBufferSourceNode {
+    const c = audio();
+    const note = field === 'tak' ? '' : noteOf(field);
+    const src = c.createBufferSource();
+    src.buffer = field === 'tak' ? buffer('tak', (sr) => tak(sr)) : buffer(note, (sr) => strike(hz(note), sr));
+    src.connect(out);
+    src.start(when || c.currentTime);
+    return src;
+  }
+
+  function flash(field: Field) {
+    if (field === 'tak') {
+      rim.classList.add('tak');
+      setTimeout(() => rim.classList.remove('tak'), 160);
+      return;
+    }
+    const el = fieldsEl.querySelector<SVGGElement>(`[data-i="${field}"]`);
+    if (!el) return;
+    el.classList.add('on');
+    setTimeout(() => el.classList.remove('on'), 240);
+    if (calm) return;
+    const at = layout(pan)[field];
+    const ring = document.createElementNS(NS, 'circle');
+    ring.setAttribute('cx', String(at.x));
+    ring.setAttribute('cy', String(at.y));
+    ring.setAttribute('r', String(field === 0 ? R_DING : rField(pan) * 0.93));
+    ring.setAttribute('class', 'ripple');
+    ring.addEventListener('animationend', () => ring.remove());
+    ripples.append(ring);
+  }
+
+  function hit(field: Field) {
+    sound(field);
+    flash(field);
+  }
+
+  /** The field under a point of the drawing, as the app finds it: the nearest one within reach, or the steel between. */
+  function fieldAt(x: number, y: number): Field | null {
+    if (Math.hypot(x, y) > 102) return null;
+    let best: Field = 'tak';
+    let bestD = Infinity;
+    const rf = rField(pan);
+    layout(pan).forEach((f, i) => {
+      const d = Math.hypot(x - f.x, y - f.y) / (i === 0 ? R_DING : rf);
+      if (d < 1.25 && d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    });
+    return best;
+  }
+
+  svg.addEventListener('pointerdown', (e) => {
+    const box = svg.getBoundingClientRect();
+    const field = fieldAt(((e.clientX - box.left) / box.width) * 208 - 104, ((e.clientY - box.top) / box.height) * 208 - 104);
+    if (field === null) return;
+    e.preventDefault();
+    hit(field);
+  });
+
+  fieldsEl.addEventListener('keydown', (e) => {
+    const el = (e.target as Element).closest<SVGGElement>('.field');
+    if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    hit(Number(el.dataset.i));
+  });
+
+  // Keys play the pan while it is on screen.
+  let onScreen = false;
+  new IntersectionObserver(([e]) => (onScreen = e.isIntersecting), { threshold: 0.25 }).observe(svg);
+  document.addEventListener('keydown', (e) => {
+    if (!onScreen || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable]')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'd' || k === '0') hit(0);
+    else if (k === 't') hit('tak');
+    else if (/^[1-9]$/.test(k) && Number(k) <= pan.ring.length) hit(Number(k));
+  });
+
+  // A lesson, played with its light.
+  let run: { id: string; timers: number[]; sources: AudioBufferSourceNode[] } | null = null;
+  const phraseButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-phrase]')];
+
+  function stop() {
+    if (!run) return;
+    run.timers.forEach(clearTimeout);
+    run.sources.forEach((s) => {
+      try {
+        s.stop();
+      } catch {}
+    });
+    run = null;
+    phraseButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    strip.querySelectorAll('.now').forEach((el) => el.classList.remove('now'));
+  }
+
+  function show(id: string) {
+    const phrase = PHRASES.find((p) => p.id === id)!;
+    const steps = phrase.steps.split(' ');
+    strip.innerHTML = steps.map((s) => `<span class="${s === '.' ? 'rest' : ''}">${s === '.' ? '·' : s}</span>`).join('');
+    how.textContent = phrase.how;
+    return { phrase, steps };
+  }
+
+  function play(id: string) {
+    const again = run?.id === id;
+    stop();
+    if (again) return;
+    const { phrase, steps } = show(id);
+    const c = audio();
+    const dt = 60 / phrase.bpm / phrase.perBeat;
+    const t0 = c.currentTime + 0.15;
+    const cells = [...strip.children];
+    run = { id, timers: [], sources: [] };
+    phraseButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.phrase === id)));
+    const total = steps.length * phrase.times;
+    for (let k = 0; k < total; k++) {
+      const s = steps[k % steps.length];
+      const field: Field | null = s === '.' ? null : s === 'T' ? 'tak' : s === 'D' ? 0 : Number(s);
+      const when = t0 + k * dt;
+      if (field !== null) run.sources.push(sound(field, when));
+      run.timers.push(
+        window.setTimeout(() => {
+          cells.forEach((el, i) => el.classList.toggle('now', i === k % steps.length));
+          if (field !== null) flash(field);
+        }, (when - c.currentTime) * 1000),
+      );
+    }
+    run.timers.push(window.setTimeout(stop, (t0 + total * dt - c.currentTime) * 1000 + 300));
+  }
+
+  phraseButtons.forEach((b) => b.addEventListener('click', () => play(b.dataset.phrase!)));
+  show(PHRASES[0].id);
+  how.textContent = 'D is the ding, numbers are the ring from the lowest note up, T is a tak.';
+
+  // Scales.
+  const panButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-pan]')];
+  function setPan(id: string) {
+    const next = PANS.find((p) => p.id === id);
+    if (!next || next === pan) return;
+    stop();
+    pan = next;
+    fieldsEl.innerHTML = fieldsMarkup(pan);
+    svg.setAttribute('aria-label', `${pan.name} handpan. Tap a field to play it.`);
+    root.querySelector('#pan-name')!.textContent = pan.name;
+    root.querySelector('#pan-about')!.textContent = pan.about;
+    panButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pan === id)));
+    const src = moods[id];
+    if (src) {
+      mood.classList.add('swap');
+      const img = new Image();
+      img.onload = () => {
+        mood.src = src;
+        mood.classList.remove('swap');
+      };
+      img.src = src;
+    }
+  }
+  panButtons.forEach((b) => b.addEventListener('click', () => setPan(b.dataset.pan!)));
+
+  // A scale tile further down the page sets the pan before the page scrolls up to it.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLElement>('[data-scale]');
+    if (link) setPan(link.dataset.scale!);
+  });
+</script>

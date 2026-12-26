@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../assets/art/icon.png';
+
+interface Props {
+  /** Laid over the hero painting (home) or standing on the page (privacy, support). */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const home = overlay ? '' : '/';
+---
+
+<header class:list={['nav', { overlay, dusk: overlay }]}>
+  <div class="wrap row">
+    <a class="brand" href="/" aria-label="Panly home">
+      <Image src={icon} alt="" width={40} height={40} loading="eager" />
+      <span>Panly</span>
+    </a>
+    <nav aria-label="Main">
+      <a href={`${home}#play`}>Play</a>
+      <a href={`${home}#lessons`}>Lessons</a>
+      <a href={`${home}#songs`}>Songs</a>
+      <a href={`${home}#scales`}>Scales</a>
+      <a href={`${home}#faq`}>FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    padding: 18px 0;
+  }
+  .nav.overlay {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 5;
+    background: linear-gradient(rgba(21, 26, 35, 0.6), transparent);
+  }
+  .nav:not(.overlay) {
+    border-bottom: 1px solid var(--hair);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    gap: 2px;
+  }
+  nav a {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.98rem;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 999px;
+  }
+  nav a:hover {
+    background: var(--hair);
+  }
+  @media (max-width: 640px) {
+    nav a:nth-child(n + 3):not(:last-child) {
+      display: none;
+    }
+    nav a {
+      padding: 10px 11px;
+    }
+  }
+</style>

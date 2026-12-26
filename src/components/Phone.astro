@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** CSS width of the phone, any length. */
+  width?: string;
+  eager?: boolean;
+}
+const { src, alt, width = '280px', eager = false } = Astro.props;
+---
+
+<div class="phone" style={`--w:${width}`}>
+  <Image src={src} alt={alt} widths={[320, 520, 786]} sizes="(max-width: 700px) 70vw, 320px" loading={eager ? 'eager' : 'lazy'} />
+</div>
+
+<style>
+  .phone {
+    width: var(--w);
+    flex: none;
+    padding: calc(var(--w) * 0.032);
+    border-radius: calc(var(--w) * 0.165);
+    background: linear-gradient(145deg, #3a4354, #0b0e14 30%, #0b0e14 70%, #2a3342);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+      0 40px 70px -30px rgba(0, 0, 0, 0.75),
+      0 12px 24px -12px rgba(0, 0, 0, 0.5);
+  }
+  .phone img {
+    width: 100%;
+    border-radius: calc(var(--w) * 0.135);
+    background: #151a23;
+  }
+</style>

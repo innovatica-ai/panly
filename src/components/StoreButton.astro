@@ -1,0 +1,56 @@
+---
+import { APP_STORE_URL } from '../config';
+
+/**
+ * The download button. A real link once APP_STORE_URL is set in src/config.ts;
+ * until then a plain note that links nowhere, so nobody lands on a store page
+ * that does not exist.
+ */
+---
+
+{
+  APP_STORE_URL ? (
+    <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">
+      Download on the App Store
+    </a>
+  ) : (
+    <p class="soon">
+      <span class="dot" aria-hidden="true" />
+      Coming soon to the App Store
+    </p>
+  )
+}
+
+<style>
+  .soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 0 24px 0 20px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 0 0 var(--orange);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange) 70%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 12px transparent;
+    }
+  }
+</style>

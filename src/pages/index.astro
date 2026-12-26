@@ -1,0 +1,864 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Pan from '../components/Pan.astro';
+import Phone from '../components/Phone.astro';
+import StoreButton from '../components/StoreButton.astro';
+import { APP_STORE_URL, SITE } from '../config';
+import { PANS } from '../lib/pans';
+
+import heroWide from '../assets/art/hero-wide.jpg';
+import heroTall from '../assets/art/hero-tall.jpg';
+import mypan from '../assets/art/mypan.jpg';
+import echo from '../assets/art/echo.jpg';
+import practice from '../assets/shots/practice.png';
+import lesson from '../assets/shots/lesson-groove-1.png';
+import song from '../assets/shots/song-ode-to-joy.png';
+import chords from '../assets/shots/chords.png';
+import poly from '../assets/shots/poly.png';
+import records from '../assets/shots/records.png';
+import you from '../assets/shots/you.png';
+
+const live = APP_STORE_URL !== null;
+
+const set = async (src: ImageMetadata, widths: number[]) =>
+  (await Promise.all(widths.map((w) => getImage({ src, width: w, format: 'webp', quality: 80 })))).map((im, i) => `${im.src} ${widths[i]}w`).join(', ');
+const wideSet = await set(heroWide, [1280, 1920, 2560, 3200]);
+const tallSet = await set(heroTall, [640, 960, 1400]);
+const heroFallback = await getImage({ src: heroWide, width: 1920, format: 'webp', quality: 80 });
+
+const unitArt = import.meta.glob<{ default: ImageMetadata }>('../assets/units/*.jpg', { eager: true });
+const units = [
+  { n: 1, title: 'First sounds', about: 'A relaxed hand, a clear note.' },
+  { n: 2, title: 'A steady pulse', about: 'Two hands, one clock.' },
+  { n: 3, title: 'Around the ring', about: 'Find every note without looking.' },
+  { n: 4, title: 'Grooves', about: 'Ding, notes and taks become rhythm.' },
+  { n: 5, title: 'Rolling in three', about: 'The swaying feel of six.' },
+  { n: 6, title: 'Arpeggios', about: 'Patterns that sound like songs.' },
+].map((u) => ({ ...u, art: unitArt[`../assets/units/unit-${u.n}.jpg`].default }));
+
+const scaleArt = import.meta.glob<{ default: ImageMetadata }>('../assets/scales/*.jpg', { eager: true });
+const scales = PANS.map((p) => ({ ...p, art: scaleArt[`../assets/scales/${p.id}.jpg`].default }));
+
+const tunes = ['Ode to Joy', 'Canon in D', 'Amazing Grace', 'Frère Jacques', 'Morning Mood', 'Auld Lang Syne', 'Swan Lake', 'Silent Night', 'Twinkle, Twinkle, Little Star', 'Kumbaya', 'Carol of the Bells', 'Brahms: Lullaby'];
+
+const more = [
+  { shot: chords, alt: 'The chords screen: seven chords on a D Kurd 9, with the fields of D minor ringed on the pan.', title: 'Find the chords', text: 'Every chord your scale can play, broken chords in four shapes, and a round of chords to play over.' },
+  { shot: poly, alt: 'The cross-rhythms screen showing three against two, a count for each hand.', title: 'Train both hands', text: 'Warm-ups, rudiments, rolls, a speed ladder and a metronome. Cross-rhythms such as three against two.' },
+  { shot: records, alt: 'The records screen listing ear games such as Echo, Higher or lower and Name that tune.', title: 'Games for your ear', text: 'Eleven short games with a record for each. Echo a phrase, name the field you heard, spot the changed note.' },
+  { shot: you, alt: 'The You tab: a nine day run, minutes played, stars, a calendar and a weekly challenge.', title: 'Keep the habit', text: 'A daily goal in minutes, a streak that forgives one missed day, a weekly challenge and a one-line practice diary.' },
+];
+
+const facts = [
+  { title: 'No account', text: 'Nothing to sign up for. Open the app and play.' },
+  { title: 'No ads, no tracking', text: 'No analytics, no advertising, no tracking.' },
+  { title: 'Nothing leaves your phone', text: 'The app makes no network requests. Progress stays on your phone, with a backup you can copy out.' },
+  { title: 'The microphone stays local', text: 'Sound is analysed on your phone. Nothing is recorded or sent anywhere.' },
+];
+
+const faq = [
+  { q: 'Is Panly free?', a: 'Yes. Panly is free, with no in-app purchases and no ads.' },
+  live
+    ? { q: 'Where can I get it?', a: 'Panly is on the App Store for iPhone.' }
+    : { q: 'When can I get it?', a: 'Soon. Panly has been sent to Apple and is waiting for App Review. It will be on the App Store for iPhone once it is approved.' },
+  { q: 'Do I need to own a handpan?', a: 'No. Every lesson, tune and game can be played on the pan drawn on the screen. If you do own one, pick its scale and everything is drawn for your pan.' },
+  { q: 'Which scales does it know?', a: 'Ten, among them D Kurd, Celtic Minor, Amara, Hijaz, Low Pygmy, Aegean, Sabye and Integral. If yours is not in the list, enter your own pan note by note.' },
+  { q: 'Can it hear my real handpan?', a: 'You can switch a lesson to "On my pan" and the phone listens through the microphone while you play. This part is new and still being tested on real instruments, so we make no promise about how well it hears yours. Everything also works on the screen.' },
+  { q: 'Who wrote the lessons?', a: 'We did. They follow the order the established handpan schools teach: the ding, a steady pulse, the ring, grooves, six in a bar, arpeggios. They have not been reviewed by a handpan teacher.' },
+  { q: 'Does it use recordings of real handpans?', a: 'No. Every sound is synthesized by the app, so it can play any scale in any tuning.' },
+  { q: 'What data does it collect?', a: 'None. There is no account, no analytics and no advertising, and the app makes no network requests.' },
+  { q: 'Is there an Android version?', a: 'Not at the moment. Panly is for iPhone.' },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE.title,
+  operatingSystem: 'iOS',
+  applicationCategory: 'MusicApplication',
+  description: SITE.description,
+  url: SITE.url,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: SITE.maker },
+};
+---
+
+<Base path="/">
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={heroFallback.src} imagesrcset={wideSet} imagesizes="(min-width: 861px) max(100vw, 215vh)" media="(min-width: 861px)" type="image/webp" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(appLd)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  </Fragment>
+  <Nav slot="nav" overlay />
+
+  <section class="hero dusk">
+    <div class="plate">
+      <picture>
+        <source media="(max-width: 860px)" srcset={tallSet} sizes="100vw" type="image/webp" />
+        <source media="(min-width: 861px)" srcset={wideSet} sizes="max(100vw, 215vh)" type="image/webp" />
+        <img src={heroFallback.src} alt="A painting of a person sitting on a rug by a lamp, playing a handpan. Rings of orange light rise from it toward a window at dusk." width="3200" height="1372" fetchpriority="high" decoding="async" />
+      </picture>
+      <svg class="rings" viewBox="0 0 2333 1000" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse class="ring r1" cx="945" cy="660" rx="70" ry="20"></ellipse>
+        <ellipse class="ring r2" cx="945" cy="660" rx="70" ry="20"></ellipse>
+        <ellipse class="ring r3" cx="945" cy="660" rx="70" ry="20"></ellipse>
+      </svg>
+    </div>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div class="pitch">
+        <p class="eyebrow">For iPhone · Free</p>
+        <h1>Learn the <span>handpan</span> you own.</h1>
+        <p class="lede">Five-minute lessons drawn for your scale, tunes you know, and a pan to play on the screen. No account, no ads.</p>
+        <div class="cta">
+          <StoreButton />
+          <a class:list={['btn', live ? 'btn-ghost' : 'btn-primary']} href="#play">
+            <svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M2.5 1.2v9.6L11 6z"></path></svg>
+            Play the pan
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Pan />
+
+  <section id="lessons" class="band">
+    <div class="wrap split">
+      <div class="phones reveal">
+        <Phone src={practice} alt="The Practice tab: a daily session with one new lesson and two to repeat, and an orange button to play it." width="clamp(170px, 24vw, 270px)" />
+        <Phone src={lesson} alt="A lesson called First groove: the pattern written by position above a pan, with buttons to hear it, step through it and play at 62 bpm." width="clamp(170px, 24vw, 270px)" />
+      </div>
+      <div class="reveal" style="--d:.1s">
+        <p class="eyebrow">Lessons</p>
+        <h2>Drawn for the pan you own.</h2>
+        <p class="lede">Pick your scale and every lesson, chord and tune is drawn for your pan, field by field.</p>
+        <ul class="ticks">
+          <li><strong>24 short lessons in six units.</strong> Each one shows which field, which hand and when.</li>
+          <li><strong>Hear it, step through it, play it.</strong> At your own tempo, for up to three stars.</li>
+          <li><strong>About five minutes a day.</strong> A daily session mixes something new with something to repeat.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap">
+      <ol class="units">
+        {
+          units.map((u, i) => (
+            <li class="unit reveal" style={`--d:${(i % 3) * 0.08}s`}>
+              <Image src={u.art} alt="" widths={[400, 640, 900]} sizes="(max-width: 700px) 92vw, (max-width: 1000px) 46vw, 370px" />
+              <div>
+                <span>Unit {u.n}</span>
+                <h3>{u.title}</h3>
+                <p>{u.about}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="songs" class="band tint">
+    <div class="wrap split flip">
+      <div class="reveal">
+        <p class="eyebrow">Songs</p>
+        <h2>Tunes you know, in a key your pan has.</h2>
+        <p class="lede">A songbook of 40 folk, classical and winter tunes. Panly shows the ones your scale can play, each moved into its key: 39 on a D Kurd, fewer on rarer scales.</p>
+        <ul class="ticks">
+          <li><strong>Follow the light.</strong> No clock. Touch the lit field, line by line.</li>
+          <li><strong>Or read the note sheet.</strong> The whole tune, written for your pan.</li>
+          <li><strong>Search and keep a setlist.</strong> Star tunes, play from memory, carry on where you stopped.</li>
+        </ul>
+        <ul class="tunes" aria-label="Some of the tunes">
+          {tunes.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <div class="phones one reveal" style="--d:.1s">
+        <Phone src={song} alt="Ode to Joy in the app: a row of field numbers, a pan with field 5 lit in orange, and a Hear it first button." width="clamp(220px, 28vw, 310px)" />
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Beyond lessons</p>
+        <h2>Chords, rhythm, ear and habit.</h2>
+      </div>
+      <div class="cards">
+        {
+          more.map((m, i) => (
+            <article class="card reveal" style={`--d:${i * 0.07}s`}>
+              <div class="card-text">
+                <h3>{m.title}</h3>
+                <p>{m.text}</p>
+              </div>
+              <div class="peek">
+                <Phone src={m.shot} alt={m.alt} width="clamp(190px, 60%, 230px)" />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="listener" class="band">
+    <div class="wrap">
+      <div class="listen dusk reveal">
+        <Image class="listen-art" src={mypan} alt="A painting of a handpan on a rug with a phone lying beside it, rings of light rising from the pan." widths={[800, 1200, 1600]} sizes="(max-width: 900px) 100vw, 1160px" />
+        <div class="listen-text">
+          <p class="tag">New · still being tested</p>
+          <h2>Play on your real pan.</h2>
+          <p>Switch a lesson to “On my pan” and the phone listens through the microphone while you play.</p>
+          <p>This is new and still being tested on real instruments. Sound is analysed on your phone. Nothing is recorded or sent anywhere.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scales" class="band tint">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Scales</p>
+        <h2>Ten scales. Or enter your own.</h2>
+        <p class="lede">Panly describes an instrument, not just a scale name. Choose one to hear it on the pan above, or enter your own pan note by note in the app.</p>
+      </div>
+      <ul class="scales">
+        {
+          scales.map((s, i) => (
+            <li class="reveal" style={`--d:${(i % 5) * 0.05}s`}>
+              <a href="#play" data-scale={s.id} aria-label={`Play ${s.name} on the pan`}>
+                <Image src={s.art} alt="" widths={[240, 360, 480]} sizes="(max-width: 700px) 46vw, 220px" />
+                <span class="scale-text">
+                  <strong>{s.name}</strong>
+                  <span>{s.about}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="privacy" class="band">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Private by design</p>
+        <h2>Panly collects no data about you.</h2>
+      </div>
+      <ul class="facts">
+        {
+          facts.map((f, i) => (
+            <li class="reveal" style={`--d:${i * 0.06}s`}>
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="more reveal"><a href="/privacy">Read the privacy policy</a></p>
+    </div>
+  </section>
+
+  <section id="faq" class="band tint">
+    <div class="wrap narrow">
+      <div class="head reveal">
+        <p class="eyebrow">Questions</p>
+        <h2>Good to know.</h2>
+      </div>
+      <div class="faq reveal">
+        {
+          faq.map((f) => (
+            <details>
+              <summary>
+                <span>{f.q}</span>
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="more reveal">Something else? <a href="/support">Support</a></p>
+    </div>
+  </section>
+
+  <section class="finale dusk">
+    <Image class="finale-art" src={echo} alt="" widths={[800, 1200, 1600]} sizes="100vw" />
+    <div class="wrap finale-in reveal">
+      <h2>Five minutes a day. On the pan you own.</h2>
+      <div class="cta center">
+        <StoreButton />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero. The plate covers the hero at the painting's own shape, so the rings sit on the pan at any width. */
+  .hero {
+    --h: clamp(600px, 94svh, 940px);
+    position: relative;
+    height: var(--h);
+    overflow: hidden;
+  }
+  .plate {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, calc(var(--h) * 2.3331));
+    aspect-ratio: 6122 / 2624;
+    transform: translate(-50%, -50%);
+  }
+  .plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.06);
+      opacity: 0.4;
+    }
+  }
+  .rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    mix-blend-mode: screen;
+  }
+  .ring {
+    fill: none;
+    stroke: #f6975a;
+    stroke-width: 5;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: rise 7.5s ease-out infinite;
+  }
+  .r2 {
+    animation-delay: 2.5s;
+  }
+  .r3 {
+    animation-delay: 5s;
+  }
+  @keyframes rise {
+    0% {
+      transform: translate(0, 0) scale(0.4);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.55;
+    }
+    100% {
+      transform: translate(250px, -330px) scale(3);
+      opacity: 0;
+    }
+  }
+  .veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent 33%, rgba(21, 26, 35, 0.74) 54%, rgba(21, 26, 35, 0.9) 100%),
+      linear-gradient(transparent 72%, #151a23 100%);
+  }
+  .hero-in {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .pitch {
+    width: min(100%, 520px);
+    padding-top: 40px;
+  }
+  h1 {
+    font-size: clamp(2.7rem, 5.6vw, 4.6rem);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  h1 span {
+    color: var(--orange-text);
+  }
+  .pitch .lede {
+    margin-top: 22px;
+    color: #dce1e8;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .cta.center {
+    justify-content: center;
+  }
+  .pitch > * {
+    animation: up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .pitch > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .pitch > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .pitch > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @media (max-width: 860px) {
+    .hero {
+      height: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .plate {
+      position: relative;
+      inset: auto;
+      top: auto;
+      left: auto;
+      transform: none;
+      width: 100%;
+      aspect-ratio: auto;
+      height: min(118vw, 64svh);
+    }
+    .plate img {
+      object-position: 50% 62%;
+    }
+    .rings {
+      display: none;
+    }
+    .veil {
+      background: linear-gradient(rgba(21, 26, 35, 0.35), transparent 22%, transparent 34%, #151a23 min(112vw, 61svh));
+    }
+    .hero-in {
+      height: auto;
+      justify-content: flex-start;
+      margin-top: -72px;
+      padding-bottom: 12px;
+    }
+    .pitch {
+      padding-top: 0;
+    }
+  }
+
+  /* Bands */
+  .band {
+    padding: clamp(72px, 10vw, 136px) 0;
+  }
+  .tint {
+    background: color-mix(in srgb, var(--surface) 62%, var(--bg));
+  }
+  .narrow {
+    max-width: 860px;
+  }
+  .head {
+    max-width: 720px;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+  .head .lede {
+    margin-top: 18px;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(36px, 7vw, 96px);
+    align-items: center;
+  }
+  .split .lede {
+    margin-top: 18px;
+  }
+  .phones {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .phones > :global(:first-child) {
+    transform: rotate(-4deg) translateY(18px);
+    z-index: 1;
+  }
+  .phones > :global(:nth-child(2)) {
+    transform: rotate(3deg) translateY(-14px);
+    margin-left: -9%;
+    z-index: 2;
+  }
+  .phones.one > :global(:first-child) {
+    transform: rotate(2.5deg);
+  }
+  .ticks {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: grid;
+    gap: 14px;
+    color: var(--muted);
+  }
+  .ticks li {
+    padding-left: 30px;
+    position: relative;
+  }
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.5em;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 3px var(--orange),
+      0 0 0 4px var(--orange-tint);
+  }
+  .ticks strong {
+    color: var(--text);
+  }
+
+  .units {
+    list-style: none;
+    padding: 0;
+    margin: clamp(48px, 7vw, 88px) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .unit {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #151a23;
+    color: #f3ece2;
+    aspect-ratio: 16 / 10;
+    box-shadow: var(--shadow);
+  }
+  .unit :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .unit:hover :global(img) {
+    transform: scale(1.05);
+  }
+  .unit div {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 56px 20px 18px;
+    background: linear-gradient(transparent, rgba(21, 26, 35, 0.92) 62%);
+  }
+  .unit span {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #f6975a;
+  }
+  .unit p {
+    color: #b4bcc9;
+    font-size: 0.95rem;
+  }
+
+  .tunes {
+    list-style: none;
+    padding: 0;
+    margin: 30px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tunes li {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--hair);
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 28px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hair);
+    overflow: hidden;
+  }
+  .card-text {
+    padding: 26px 24px 0;
+  }
+  .card p {
+    color: var(--muted);
+    font-size: 0.98rem;
+    margin-top: 8px;
+  }
+  .peek {
+    margin-top: auto;
+    padding-top: 26px;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+
+  .listen {
+    position: relative;
+    border-radius: 32px;
+    overflow: hidden;
+    min-height: clamp(420px, 44vw, 560px);
+    display: flex;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+  .listen :global(.listen-art) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+  .listen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 30%, rgba(21, 26, 35, 0.88) 66%);
+  }
+  .listen-text {
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+    width: min(100%, 470px);
+    padding: clamp(28px, 5vw, 56px);
+    display: grid;
+    gap: 14px;
+  }
+  .listen-text h2 {
+    font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+  }
+  .listen-text p {
+    color: #dce1e8;
+  }
+  .tag {
+    justify-self: start;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f6975a !important;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(238, 122, 40, 0.16);
+  }
+
+  .scales {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .scales a {
+    display: block;
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    color: #f3ece2;
+    text-decoration: none;
+    background: #151a23;
+    box-shadow: var(--shadow);
+  }
+  .scales :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .scales a:hover :global(img) {
+    transform: scale(1.07);
+  }
+  .scale-text {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 44px 14px 14px;
+    background: linear-gradient(transparent, rgba(21, 26, 35, 0.94) 70%);
+    display: grid;
+    gap: 2px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: #c9d0db;
+  }
+  .scale-text strong {
+    font-size: 1.02rem;
+    color: #f3ece2;
+  }
+
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .facts li {
+    padding: 26px 24px 28px;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+  .facts svg {
+    color: var(--good);
+    margin-bottom: 16px;
+  }
+  .facts p {
+    color: var(--muted);
+    font-size: 0.98rem;
+    margin-top: 8px;
+  }
+  .more {
+    margin-top: 28px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .faq {
+    border-top: 1px solid var(--hair);
+  }
+  details {
+    border-bottom: 1px solid var(--hair);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 4px;
+    font-weight: 800;
+    font-size: 1.12rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    flex: none;
+    color: var(--muted);
+    transition: transform 0.25s ease;
+  }
+  details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  details p {
+    color: var(--muted);
+    padding: 0 4px 24px;
+    max-width: 62ch;
+  }
+
+  .finale {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(110px, 16vw, 220px) 0;
+    text-align: center;
+    isolation: isolate;
+  }
+  .finale :global(.finale-art) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .finale::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(21, 26, 35, 0.55), rgba(21, 26, 35, 0.88));
+  }
+  .finale h2 {
+    max-width: 16em;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 1000px) {
+    .cards,
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .units {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .scales {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+    .split.flip .phones {
+      order: -1;
+    }
+    .phones {
+      padding-bottom: 20px;
+    }
+    .listen {
+      align-items: flex-end;
+      min-height: 560px;
+    }
+    .listen :global(.listen-art) {
+      height: 54%;
+      object-position: 34% 50%;
+    }
+    .listen::after {
+      background: linear-gradient(transparent 36%, #151a23 54%);
+    }
+    .listen-text {
+      margin: 0;
+      width: 100%;
+    }
+  }
+  @media (max-width: 600px) {
+    .cards,
+    .facts,
+    .units {
+      grid-template-columns: 1fr;
+    }
+    .scales {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .peek {
+      height: 260px;
+    }
+  }
+</style>

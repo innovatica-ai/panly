@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../assets/art/icon.png';
+import { SITE } from '../config';
+---
+
+<footer>
+  <div class="wrap row">
+    <a class="brand" href="/" aria-label="Panly home">
+      <Image src={icon} alt="" width={36} height={36} />
+      <span>Panly</span>
+    </a>
+    <nav aria-label="Footer">
+      <a href="/privacy">Privacy</a>
+      <a href="/support">Support</a>
+      <a href={SITE.contact} rel="noopener">Contact</a>
+    </nav>
+  </div>
+  <div class="wrap small">
+    <p>Made by {SITE.maker}. © 2026.</p>
+    <p>App Store is a service mark of Apple Inc.</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--hair);
+    padding: 36px 0 44px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 1.15rem;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+  nav a:hover {
+    background: var(--hair);
+  }
+  .small {
+    margin-top: 18px;
+    display: flex;
+    gap: 6px 24px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>

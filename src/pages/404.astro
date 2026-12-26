@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+---
+
+<Base path="/404" title="Panly: page not found">
+  <Fragment slot="head"><meta name="robots" content="noindex" /></Fragment>
+  <Nav slot="nav" />
+  <article class="prose">
+    <h1>Nothing rings here.</h1>
+    <p>This page does not exist. <a href="/">Back to Panly</a>.</p>
+  </article>
+</Base>

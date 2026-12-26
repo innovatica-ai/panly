@@ -2,7 +2,7 @@
 import '@fontsource-variable/manrope';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
-import { APP_STORE_URL, SITE } from '../config';
+import { APP_STORE_URL, GA_ID, SITE } from '../config';
 
 interface Props {
   title?: string;
@@ -44,6 +44,23 @@ const appId = APP_STORE_URL?.match(/id(\d+)/)?.[1];
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {
+      GA_ID && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+          <script is:inline define:vars={{ GA_ID }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            window.gtag = gtag;
+            gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+            gtag('js', new Date());
+            gtag('config', GA_ID);
+          </script>
+        </>
+      )
+    }
     <slot name="head" />
   </head>
   <body>

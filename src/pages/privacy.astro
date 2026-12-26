@@ -2,16 +2,17 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import { SITE } from '../config';
-// The same words as privacy.html at the root of this repository, which the App Store listing points to.
-// Change the policy in both places, and in the app's own copy (apps/handpan/site/privacy.html).
+// The app's policy is the same words as privacy.html at the root of this repository, which the App Store listing points to.
+// Change the app's policy in both places, and in the app's own copy (apps/handpan/site/privacy.html).
+// "This website" is only here: it covers getpanly.com, not the app.
 ---
 
-<Base path="/privacy" title="Panly: privacy" description="Panly collects no data about you. No account, no analytics, no ads. The microphone is analysed on your phone and nothing is stored or sent.">
+<Base path="/privacy" title="Panly: privacy" description="The Panly app collects no data about you. No account, no analytics, no ads. The microphone is analysed on your phone and nothing is stored or sent.">
   <Nav slot="nav" />
   <article class="prose">
     <h1>Panly: privacy</h1>
     <p class="stamp">Last updated 26 December 2026</p>
-    <p>Panly is an iPhone app for learning the handpan, made by {SITE.maker}. The short version: Panly collects no data about you.</p>
+    <p>Panly is an iPhone app for learning the handpan, made by {SITE.maker}. The short version: the app collects no data about you.</p>
 
     <h2>What Panly collects</h2>
     <p>Nothing. There is no account, no sign-in, no advertising, no analytics and no tracking. The app makes no network requests.</p>
@@ -31,6 +32,13 @@ import { SITE } from '../config';
 
     <h2>Children</h2>
     <p>Panly has no accounts, purchases, chat or links to the web, and collects no data from anyone, children included.</p>
+
+    <h2>This website</h2>
+    <p>
+      The website getpanly.com is separate from the app. It uses Google Analytics to count visits and to see which pages are read. Google Analytics sets
+      cookies in your browser and receives the pages you view, your device and browser type and your rough location. It is not used for advertising. You can
+      block it with your browser settings or a content blocker and the site works the same.
+    </p>
 
     <h2>Changes</h2>
     <p>If a later version changes any of this, this page will say so before the version is released.</p>

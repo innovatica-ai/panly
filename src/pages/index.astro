@@ -7,6 +7,7 @@ import Pan from '../components/Pan.astro';
 import Phone from '../components/Phone.astro';
 import StoreButton from '../components/StoreButton.astro';
 import { APP_STORE_URL, SITE } from '../config';
+import { GUIDES } from '../lib/guides';
 import { PANS } from '../lib/pans';
 
 import heroWide from '../assets/art/hero-wide.jpg';
@@ -326,6 +327,28 @@ const appLd = {
         }
       </ul>
       <p class="more reveal">This website counts visits with Google Analytics. The app does not. <a href="/privacy">Read the privacy policy</a></p>
+    </div>
+  </section>
+
+  <section id="guides" class="band">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Guides</p>
+        <h2>New to the handpan?</h2>
+        <p class="lede">Short, plain guides: what the instrument is, how to play it, and how to choose and look after one.</p>
+      </div>
+      <ul class="guides">
+        {
+          GUIDES.map((g, i) => (
+            <li class="reveal" style={`--d:${(i % 3) * 0.06}s`}>
+              <a href={`/learn/${g.slug}`}>
+                <strong>{g.title}</strong>
+                <span>{g.short}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
@@ -892,6 +915,44 @@ const appLd = {
     color: var(--muted);
     font-size: 0.98rem;
     margin-top: 8px;
+  }
+  .guides {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .guides a {
+    display: block;
+    height: 100%;
+    padding: 24px;
+    border-radius: 22px;
+    text-decoration: none;
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    box-shadow: inset 0 0 0 1px var(--hair);
+    transition: background-color 0.2s ease;
+  }
+  .guides a:hover {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .guides strong {
+    display: block;
+    font-size: 1.12rem;
+    line-height: 1.3;
+  }
+  .guides span {
+    display: block;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.96rem;
+  }
+  @media (max-width: 900px) {
+    .guides {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .more {
     margin-top: 28px;

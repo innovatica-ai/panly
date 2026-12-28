@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../config';
+import { GUIDES } from '../lib/guides';
 import { PANS } from '../lib/pans';
 
-const pages = ['/', '/virtual-handpan', '/handpan-scales', ...PANS.map((p) => `/handpan-scales/${p.id}`), '/support', '/privacy'];
+const pages = ['/', '/virtual-handpan', '/handpan-scales', ...PANS.map((p) => `/handpan-scales/${p.id}`), '/learn', ...GUIDES.map((g) => `/learn/${g.slug}`), '/support', '/privacy'];
 const today = new Date().toISOString().slice(0, 10);
 
 export const GET: APIRoute = () =>

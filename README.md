@@ -11,8 +11,10 @@ npm run build    # writes dist/
 
 ## Launch day
 
-`src/config.ts` holds one switch. Set `APP_STORE_URL` to `https://apps.apple.com/app/id6852322869` and every
-"Coming soon to the App Store" note becomes a download link, the FAQ answer changes, and Safari shows its app banner.
+`src/config.ts` holds one switch, `APP_STORE_URL`. It is set to the App Store address, so every download button is
+Apple's badge with a QR code beside it on wide screens, the FAQ says where to get the app, and Safari shows its app
+banner. Set it to `null` and the buttons read "Coming soon to the App Store" again. The badge in
+`public/app-store-badge.svg` is Apple's artwork: do not redraw or recolour it.
 
 ## The two root files
 

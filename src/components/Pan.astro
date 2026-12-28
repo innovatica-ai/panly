@@ -12,32 +12,45 @@ for (const pan of PANS) {
   if (file) moods[pan.id] = (await getImage({ src: file.default, width: 720, format: 'webp', quality: 70 })).src;
 }
 const steelImg = await getImage({ src: steel, width: 720, format: 'webp', quality: 78 });
-const first = PANS[0];
+interface Props {
+  /** The scale the pan starts on. */
+  initial?: string;
+  /** Keep to that one scale: no scale buttons. */
+  lock?: boolean;
+  eyebrow?: string;
+  title?: string;
+}
+const { initial, lock = false, eyebrow = 'Try it now', title = 'A pan to play, right here.' } = Astro.props;
+const first = PANS.find((p) => p.id === initial) ?? PANS[0];
 ---
 
-<section id="play" class="play dusk" data-moods={JSON.stringify(moods)}>
+<section id="play" class="play dusk" data-moods={JSON.stringify(moods)} data-pan-id={first.id}>
   <img class="mood" src={moods[first.id]} alt="" width="720" height="720" loading="lazy" decoding="async" />
   <div class="wrap grid">
     <div class="copy reveal">
-      <p class="eyebrow">Try it now</p>
-      <h2>A pan to play, right here.</h2>
+      <p class="eyebrow">{eyebrow}</p>
+      <h2>{title}</h2>
       <p class="lede">
         Tap the fields. On a keyboard, press <kbd>D</kbd> for the ding, <kbd>1</kbd> to <kbd>9</kbd> for the ring and <kbd>T</kbd> for a tak. Every sound
         is computed in your browser, the way the app does it. No recordings.
       </p>
 
-      <div class="group">
-        <h3 id="scale-h">Pick a scale</h3>
-        <div class="chips" role="group" aria-labelledby="scale-h">
-          {
-            PANS.map((p) => (
-              <button type="button" class="chip" data-pan={p.id} aria-pressed={p.id === first.id ? 'true' : 'false'}>
-                {p.name}
-              </button>
-            ))
-          }
-        </div>
-      </div>
+      {
+        !lock && (
+          <div class="group">
+            <h3 id="scale-h">Pick a scale</h3>
+            <div class="chips" role="group" aria-labelledby="scale-h">
+              {
+                PANS.map((p) => (
+                  <button type="button" class="chip" data-pan={p.id} aria-pressed={p.id === first.id ? 'true' : 'false'}>
+                    {p.name}
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+        )
+      }
 
       <div class="group">
         <h3 id="phrase-h">Hear a lesson, then play it back</h3>
@@ -346,7 +359,7 @@ const first = PANS[0];
   const moods: Record<string, string> = JSON.parse(root.dataset.moods || '{}');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let pan = PANS[0];
+  let pan = PANS.find((p) => p.id === root.dataset.panId) ?? PANS[0];
   let ctx: AudioContext | undefined;
   let out: GainNode;
   const buffers = new Map<string, AudioBuffer>();

@@ -1,0 +1,83 @@
+---
+import '../styles/pages.css';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Pan from '../components/Pan.astro';
+import ScaleTiles from '../components/ScaleTiles.astro';
+import StoreButton from '../components/StoreButton.astro';
+import { SITE } from '../config';
+import { PANS } from '../lib/pans';
+
+const abs = (path: string) => new URL(path, SITE.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'Panly virtual handpan',
+      url: abs('/virtual-handpan'),
+      applicationCategory: 'MusicApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript and Web Audio.',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      description: `A handpan to play in your browser, in ${PANS.length} scales. Every sound is computed, with no recordings.`,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Panly', item: abs('/') },
+        { '@type': 'ListItem', position: 2, name: 'Virtual handpan', item: abs('/virtual-handpan') },
+      ],
+    },
+  ],
+};
+---
+
+<Base
+  path="/virtual-handpan"
+  title="Virtual Handpan: Play a Handpan Online, Free | Panly"
+  description={`Play a handpan in your browser. ${PANS.length} scales, among them D Kurd, Celtic Minor, Hijaz and Low Pygmy. Tap the fields or use the keyboard. Free, nothing to install.`}
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </Fragment>
+  <Nav slot="nav" />
+
+  <header class="wrap pagehead">
+    <ol class="crumbs">
+      <li><a href="/">Panly</a></li>
+      <li aria-current="page">Virtual handpan</li>
+    </ol>
+    <h1>Virtual handpan</h1>
+    <p class="lede">A handpan to play online, free, in your browser. Pick a scale, tap the fields, and hear what the instrument can do before you buy one or while yours is out of reach.</p>
+  </header>
+
+  <Pan eyebrow="Play it" title="Tap a field to play." />
+
+  <section class="section">
+    <div class="wrap cols">
+      <div>
+        <h2>How to play it</h2>
+        <p>The field in the middle is the ding, the lowest note. The fields around it are the ring, numbered from the lowest note up, left and right in turn, the way a handpan is laid out.</p>
+        <p>On a phone or tablet, tap with as many fingers as you like. On a keyboard, press D for the ding, 1 to 9 for the ring and T for a tak, the dry tap between the fields.</p>
+        <p>Three short lessons from the app are there to hear and play back.</p>
+      </div>
+      <div>
+        <h2>How it makes its sound</h2>
+        <p>There are no recordings. Each note is computed in your browser when you strike it, so the pan can play any scale. It is a drawing of a handpan with a synthesized voice, not a sample of one maker's instrument.</p>
+        <h2 style="margin-top:36px">Learn on it</h2>
+        <p>Panly is an iPhone app with the same pan and five-minute lessons drawn for your scale. Free, no account, no ads.</p>
+        <div class="get"><StoreButton qr /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <h2>The scales and their notes</h2>
+      <p>Each scale has a page with its notes and a pan set to it.</p>
+      <ScaleTiles />
+    </div>
+  </section>
+</Base>

@@ -2,14 +2,16 @@
 import '@fontsource-variable/manrope';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
-import { APP_STORE_URL, GA_ID, SITE } from '../config';
+import { APP_STORE_URL, GA_ID, GOOGLE_SITE_VERIFICATION, SITE } from '../config';
 
 interface Props {
   title?: string;
   description?: string;
   path: string;
+  /** Keep the page out of search results (the not found page). */
+  noindex?: boolean;
 }
-const { title = SITE.title, description = SITE.description, path } = Astro.props;
+const { title = SITE.title, description = SITE.description, path, noindex = false } = Astro.props;
 const canonical = new URL(path, SITE.url).href;
 const og = new URL('/og.jpg', SITE.url).href;
 const appId = APP_STORE_URL?.match(/id(\d+)/)?.[1];
@@ -22,13 +24,16 @@ const appId = APP_STORE_URL?.match(/id(\d+)/)?.[1];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <meta name="robots" content="max-image-preview:large" />}
+    {GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#151A23" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

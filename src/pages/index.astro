@@ -89,16 +89,31 @@ const faqLd = {
   '@type': 'FAQPage',
   mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
+const abs = (path: string) => new URL(path, SITE.url).href;
+const ldShots = await Promise.all(screens.slice(0, 5).map((s) => getImage({ src: s.shot, width: 786, format: 'png' })));
+const org = { '@type': 'Organization', '@id': abs('/#maker'), name: SITE.maker, url: 'https://innovatica.ai' };
 const appLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: SITE.title,
-  operatingSystem: 'iOS',
-  applicationCategory: 'MusicApplication',
-  description: SITE.description,
-  url: SITE.url,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  publisher: { '@type': 'Organization', name: SITE.maker },
+  '@graph': [
+    org,
+    { '@type': 'WebSite', '@id': abs('/#site'), name: SITE.name, url: abs('/'), inLanguage: 'en', publisher: { '@id': org['@id'] } },
+    {
+      '@type': 'MobileApplication',
+      '@id': abs('/#app'),
+      name: SITE.appName,
+      operatingSystem: 'iOS',
+      applicationCategory: 'MusicApplication',
+      description: SITE.description,
+      url: abs('/'),
+      image: abs('/apple-touch-icon.png'),
+      screenshot: ldShots.map((im) => abs(im.src)),
+      inLanguage: 'en',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      ...(APP_STORE_URL ? { downloadUrl: APP_STORE_URL, installUrl: APP_STORE_URL } : {}),
+      publisher: { '@id': org['@id'] },
+    },
+  ],
 };
 ---
 
@@ -272,13 +287,13 @@ const appLd = {
       <div class="head reveal">
         <p class="eyebrow">Scales</p>
         <h2>Ten scales. Or enter your own.</h2>
-        <p class="lede">Panly describes an instrument, not just a scale name. Choose one to hear it on the pan above, or enter your own pan note by note in the app.</p>
+        <p class="lede">Panly describes an instrument, not just a scale name. Choose one to see its notes and play it, or enter your own pan note by note in the app.</p>
       </div>
       <ul class="scales">
         {
           scales.map((s, i) => (
             <li class="reveal" style={`--d:${(i % 5) * 0.05}s`}>
-              <a href="#play" data-scale={s.id} aria-label={`Play ${s.name} on the pan`}>
+              <a href={`/handpan-scales/${s.id}`} aria-label={`${s.name}: notes and a pan to play`}>
                 <Image src={s.art} alt="" widths={[240, 360, 480]} sizes="(max-width: 700px) 46vw, 220px" />
                 <span class="scale-text">
                   <strong>{s.name}</strong>
@@ -289,6 +304,7 @@ const appLd = {
           ))
         }
       </ul>
+      <p class="more reveal"><a href="/handpan-scales">All handpan scales and their notes</a> · <a href="/virtual-handpan">Virtual handpan</a></p>
     </div>
   </section>
 

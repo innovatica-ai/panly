@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { PANS, pitch } from '../lib/pans';
+
+interface Props {
+  /** The scale of the page we are on. */
+  current?: string;
+}
+const { current } = Astro.props;
+const art = import.meta.glob<{ default: ImageMetadata }>('../assets/scales/*.jpg', { eager: true });
+---
+
+<ul class="tiles">
+  {
+    PANS.map((p) => (
+      <li>
+        <a href={`/handpan-scales/${p.id}`} aria-current={p.id === current ? 'page' : undefined}>
+          <Image src={art[`../assets/scales/${p.id}.jpg`].default} alt="" width={152} height={152} />
+          <span>
+            <strong>{p.name}</strong>
+            <span>{[p.ding, ...p.ring].map(pitch).join(' ')}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

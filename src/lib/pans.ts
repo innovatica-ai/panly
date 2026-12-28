@@ -78,3 +78,8 @@ export const PHRASES = [
   { id: 'six', title: 'A rolling six', how: 'Climb for three, fall for three.', steps: 'D 2 4 5 4 2', perBeat: 3, bpm: 60, times: 4 },
   { id: 'song', title: 'A small song', how: 'Sixteen steps that rise, breathe and come home.', steps: 'D . 3 5 7 . 5 3 D . 2 4 6 4 2 .', perBeat: 4, bpm: 66, times: 2 },
 ];
+
+/** A note as people write it: "B♭3". */
+export const pretty = (note: string) => note.replace('#', '♯').replace(/(?<=[A-G])b/, '♭');
+/** A note without its octave: "B♭". */
+export const pitch = (note: string) => pretty(note).replace(/-?\d$/, '');

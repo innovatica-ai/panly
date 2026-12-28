@@ -13,9 +13,15 @@ export const APP_STORE_URL: string | null = 'https://apps.apple.com/app/panly-le
  */
 export const GA_ID: string | null = 'G-3NF78PD99N';
 
+/** Proves to Google Search Console that we own the site. Removing it loses the verification. */
+export const GOOGLE_SITE_VERIFICATION: string | null = 'yBX-xR428Y7LjGbyaDANAGf1XBbXUYwuQ6tfJpXtG3w';
+
 export const SITE = {
   name: 'Panly',
-  title: 'Panly: Learn Handpan',
+  /** The app's name, as the App Store has it. */
+  appName: 'Panly: Learn Handpan',
+  /** The home page's title in search results. */
+  title: 'Panly: Learn Handpan on iPhone. Lessons, Songs, Virtual Pan',
   description:
     'An iPhone app for learning the handpan you own. Five-minute lessons drawn for your scale, tunes you know, and a pan to play on the screen. Free, no account, no ads.',
   url: 'https://getpanly.com',

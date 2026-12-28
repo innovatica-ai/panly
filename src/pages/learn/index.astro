@@ -1,0 +1,65 @@
+---
+import '../../styles/pages.css';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import { SITE } from '../../config';
+import { GUIDES } from '../../lib/guides';
+
+const abs = (p: string) => new URL(p, SITE.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ItemList',
+      name: 'Handpan guides',
+      itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: abs(`/learn/${g.slug}`) })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Panly', item: abs('/') },
+        { '@type': 'ListItem', position: 2, name: 'Guides', item: abs('/learn') },
+      ],
+    },
+  ],
+};
+---
+
+<Base
+  path="/learn"
+  title="Handpan Guides for Beginners | Panly"
+  description="Short, plain guides to the handpan: what it is, how to play it, how the notes are laid out, choosing a first scale, a daily practice routine and how to care for it."
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </Fragment>
+  <Nav slot="nav" />
+
+  <header class="wrap pagehead">
+    <ol class="crumbs">
+      <li><a href="/">Panly</a></li>
+      <li aria-current="page">Guides</li>
+    </ol>
+    <h1>Handpan guides</h1>
+    <p class="lede">Short, plain guides for people who are new to the handpan. Start at the top if you have never touched one.</p>
+  </header>
+
+  <section class="section tint" style="padding-top:clamp(40px,6vw,64px)">
+    <div class="wrap">
+      <ul class="guidelist">
+        {
+          GUIDES.map((g) => (
+            <li>
+              <a href={`/learn/${g.slug}`}>
+                <strong>{g.title}</strong>
+                <span>{g.short}</span>
+                <small>{g.minutes} minute read</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p style="margin-top:28px">Also here: <a href="/handpan-scales">handpan scales and their notes</a> and a <a href="/virtual-handpan">virtual handpan</a> to play.</p>
+    </div>
+  </section>
+</Base>

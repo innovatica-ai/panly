@@ -1,13 +1,11 @@
 /**
  * The one switch for launch day.
  *
- * While Panly waits for App Review this stays null and every download button
- * reads "Coming soon to the App Store" and links nowhere. When the app is
- * live, set it to the store address and the buttons become real links:
- *
- *   export const APP_STORE_URL: string | null = 'https://apps.apple.com/app/id6852322869';
+ * Panly is on the App Store, so this is the store address and every download
+ * button is Apple's badge linking to it. Set it to null and the buttons read
+ * "Coming soon to the App Store" and link nowhere.
  */
-export const APP_STORE_URL: string | null = null;
+export const APP_STORE_URL: string | null = 'https://apps.apple.com/app/panly-learn-handpan/id6852322869';
 
 /**
  * Google Analytics for this website only (the app has none).

@@ -6,7 +6,7 @@ import Nav from '../components/Nav.astro';
 import Pan from '../components/Pan.astro';
 import Phone from '../components/Phone.astro';
 import StoreButton from '../components/StoreButton.astro';
-import { APP_STORE_URL, SITE } from '../config';
+import { APP_STORE_URL, ROOM_LIVE, SITE } from '../config';
 import { GUIDES } from '../lib/guides';
 import { PANS } from '../lib/pans';
 
@@ -40,6 +40,14 @@ const units = [
   { n: 5, title: 'Rolling in three', about: 'The swaying feel of six.' },
   { n: 6, title: 'Arpeggios', about: 'Patterns that sound like songs.' },
 ].map((u) => ({ ...u, art: unitArt[`../assets/units/unit-${u.n}.jpg`].default }));
+
+const roomArt = import.meta.glob<{ default: ImageMetadata }>('../assets/rooms/*.jpg', { eager: true });
+const rooms = [
+  { id: 'alps', title: 'Swiss Alps', place: 'First light on the peaks', alt: 'An illustration of snow peaks in the first orange light, mist in the valley below.' },
+  { id: 'coast', title: 'Gold Coast', place: 'Sunrise over the Pacific', alt: 'An illustration of a sunrise over the sea, small waves running up a beach.' },
+  { id: 'desert', title: 'Desert night', place: 'Dunes under the stars', alt: 'An illustration of sand dunes at night under a sky full of stars.' },
+  { id: 'forest', title: 'Forest rain', place: 'Firs in a soft rain', alt: 'An illustration of fir trees in light rain, a beam of sun between them.' },
+].map((r) => ({ ...r, art: roomArt[`../assets/rooms/room-${r.id}.jpg`].default }));
 
 const scaleArt = import.meta.glob<{ default: ImageMetadata }>('../assets/scales/*.jpg', { eager: true });
 const scales = PANS.map((p) => ({ ...p, art: scaleArt[`../assets/scales/${p.id}.jpg`].default }));
@@ -79,6 +87,9 @@ const faq = [
   { q: 'Do I need to own a handpan?', a: 'No. Every lesson, tune and game can be played on the pan drawn on the screen. If you do own one, pick its scale and everything is drawn for your pan.' },
   { q: 'Which scales does it know?', a: 'Ten, among them D Kurd, Celtic Minor, Amara, Hijaz, Low Pygmy, Aegean, Sabye and Integral. If yours is not in the list, enter your own pan note by note.' },
   { q: 'Can it hear my real handpan?', a: 'You can switch a lesson to "On my pan" and the phone listens through the microphone while you play. This part is new and still being tested on real instruments, so we make no promise about how well it hears yours. Everything also works on the screen.' },
+  ROOM_LIVE
+    ? { q: 'What is the meditation room?', a: 'A place to listen, not to practise. You pick one of four places or just the pan, and the app composes slow handpan music on the notes of your scale, with wind, waves or rain under it if you like. The sounds are made by the app and the pictures are illustrations made with AI.' }
+    : { q: 'What is the meditation room?', a: 'A place to listen, not to practise: you pick a place and the app composes slow handpan music on the notes of your scale, with wind, waves or rain under it if you like. It comes in the next update of the app and is not in the version on the App Store yet.' },
   { q: 'Who wrote the lessons?', a: 'We did. They follow the order the established handpan schools teach: the ding, a steady pulse, the ring, grooves, six in a bar, arpeggios. They have not been reviewed by a handpan teacher.' },
   { q: 'Does it use recordings of real handpans?', a: 'No. Every sound is synthesized by the app, so it can play any scale in any tuning.' },
   { q: 'What data does it collect?', a: 'The app collects none. There is no account, no analytics and no advertising, and the app makes no network requests. This website is separate: it counts visits with Google Analytics.' },
@@ -242,6 +253,37 @@ const appLd = {
       <div class="phones one reveal" style="--d:.1s">
         <Phone src={song} alt="Ode to Joy in the app: a row of field numbers, a pan with field 5 lit in orange, and a Hear it first button." width="clamp(220px, 28vw, 310px)" />
       </div>
+    </div>
+  </section>
+
+  <section id="room" class="band">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Meditation room</p>
+        {!ROOM_LIVE && <p class="tag soon">Coming in the next update</p>}
+        <h2>The pan plays. You listen.</h2>
+        <p class="lede">Pick a place and sit down. The app composes slow handpan music as it plays, on the notes of your own scale, so no two sittings are the same.</p>
+      </div>
+      <ul class="rooms" aria-label="The places of the meditation room">
+        {
+          rooms.map((r, i) => (
+            <li class="reveal" style={`--d:${i * 0.06}s`}>
+              <Image src={r.art} alt={r.alt} widths={[320, 480, 720]} sizes="(max-width: 700px) 62vw, 270px" />
+              <div>
+                <h3>{r.title}</h3>
+                <p>{r.place}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="ticks roomticks reveal">
+        <li><strong>Four places, or just the pan.</strong> Each has its own music: wide and still in the Alps, rising and falling with the waves on the coast.</li>
+        <li><strong>Wind, waves or rain.</strong> The sound of the place under the music, and a low drone if you want one. The app makes them all. Nothing is recorded.</li>
+        <li><strong>Five minutes, or as long as you like.</strong> A sitting ends softly by itself, or plays until you pause it.</li>
+        <li><strong>A ring to breathe with.</strong> Four seconds in, six out. Switch it on when you want it.</li>
+      </ul>
+      <p class="roomnote reveal">The pictures are illustrations made with AI, not photographs. Time in the room is not counted as practice.</p>
     </div>
   </section>
 
@@ -847,6 +889,75 @@ const appLd = {
     padding: 7px 12px;
     border-radius: 999px;
     background: rgba(238, 122, 40, 0.16);
+  }
+
+  .tag.soon {
+    display: inline-block;
+    margin: 0 0 14px;
+  }
+  .rooms {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 22px);
+  }
+  .rooms li {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    aspect-ratio: 9 / 14;
+    background: var(--surface);
+  }
+  .rooms img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rooms li div {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 56px 16px 16px;
+    background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.72));
+    color: #fff;
+  }
+  .rooms h3 {
+    font-size: 1.1rem;
+    color: #fff;
+  }
+  .rooms p {
+    font-size: 0.9rem;
+    color: #e6e9ee;
+    margin-top: 2px;
+  }
+  .roomticks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px clamp(24px, 4vw, 56px);
+    margin-top: clamp(32px, 5vw, 56px);
+  }
+  .roomnote {
+    margin-top: 28px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  @media (max-width: 700px) {
+    .rooms {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: 62vw;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin: 0 calc(-1 * var(--pad));
+      padding: 0 var(--pad) 8px;
+    }
+    .rooms li {
+      scroll-snap-align: center;
+    }
+    .roomticks {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .scales {

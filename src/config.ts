@@ -8,6 +8,13 @@
 export const APP_STORE_URL: string | null = 'https://apps.apple.com/app/panly-learn-handpan/id6852322869';
 
 /**
+ * The meditation room is in Panly 1.1, which is newer than the version on
+ * the App Store. While this is false the home page says the room comes in
+ * the next update; set it to true the day that update is released.
+ */
+export const ROOM_LIVE = false;
+
+/**
  * Google Analytics for this website only (the app has none).
  * Set to null to remove the tag from every page.
  */
